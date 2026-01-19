@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TO BE Verb - Teaching Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-magenta: #ff00ff;
+            --neon-green: #00ff41;
+            --neon-red: #ff0040;
+            --neon-yellow: #ffff00;
+            --dark-bg: #000000;
+        }
+        
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: #000;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            color: var(--neon-cyan);
+        }
+        
+        /* Matrix Rain Background */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.12;
+        }
+        
+        /* Scanlines */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 255, 255, 0.02) 2px,
+                rgba(0, 255, 255, 0.02) 4px
+            );
+            animation: scanline 8s linear infinite;
+        }
+        
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
+        }
+        
+        /* Grid Background */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Terminal Header */
+        .terminal-header {
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid var(--neon-cyan);
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 50px;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.6),
+                        inset 0 0 50px rgba(0, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .terminal-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.3), transparent);
+            animation: scan 3s infinite;
+        }
+        
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .terminal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5em;
+            text-align: center;
+            color: var(--neon-cyan);
+            text-shadow: 
+                0 0 15px var(--neon-cyan),
+                0 0 30px var(--neon-cyan),
+                0 0 50px var(--neon-cyan);
+            letter-spacing: 20px;
+            animation: flicker 3s infinite;
+            font-weight: 900;
+            position: relative;
+            z-index: 1;
+        }
+        
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            41%, 43% { opacity: 0.85; }
+            45%, 47% { opacity: 0.95; }
+        }
+        
+        .terminal-subtitle {
+            text-align: center;
+            color: var(--neon-green);
+            font-size: 1.8em;
+            margin-top: 25px;
+            font-family: 'Times New Roman', serif;
+            text-shadow: 0 0 15px var(--neon-green);
+            font-weight: bold;
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            border-bottom: 2px solid var(--neon-cyan);
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta), var(--neon-green));
+            width: 0%;
+            transition: width 0.5s;
+            box-shadow: 0 0 25px var(--neon-cyan);
+            position: relative;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -12px;
+            width: 5px;
+            height: 32px;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 25px var(--neon-cyan);
+        }
+        
+        /* Score Display */
+        .score-hacker {
+            position: fixed;
+            top: 35px;
+            right: 35px;
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid var(--neon-green);
+            border-radius: 15px;
+            padding: 30px 45px;
+            box-shadow: 0 0 50px rgba(0, 255, 65, 0.7);
+            z-index: 1000;
+            animation: scoreGlow 2s infinite;
+        }
+        
+        @keyframes scoreGlow {
+            0%, 100% {
+                box-shadow: 0 0 50px rgba(0, 255, 65, 0.7);
+                border-color: var(--neon-green);
+            }
+            50% {
+                box-shadow: 0 0 70px rgba(0, 255, 65, 0.9);
+                border-color: var(--neon-cyan);
+            }
+        }
+        
+        .score-label {
+            font-size: 1.5em;
+            color: var(--neon-green);
+            text-shadow: 0 0 15px var(--neon-green);
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .score-value {
+            font-size: 4em;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            text-shadow: 
+                0 0 15px var(--neon-cyan),
+                0 0 30px var(--neon-cyan),
+                0 0 50px var(--neon-cyan);
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        /* Hacker Card */
+        .hacker-card {
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid var(--neon-cyan);
+            border-radius: 20px;
+            padding: 60px;
+            margin-bottom: 60px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.5);
+        }
+        
+        .hacker-card::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-magenta), var(--neon-green), var(--neon-cyan));
+            background-size: 400% 400%;
+            z-index: -1;
+            border-radius: 20px;
+            animation: borderFlow 6s linear infinite;
+        }
+        
+        @keyframes borderFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .hacker-card::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            background: rgba(0, 0, 0, 0.95);
+            border-radius: 17px;
+            z-index: -1;
+        }
+        
+        .card-title-hacker {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5em;
+            text-align: center;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 25px var(--neon-cyan);
+            margin-bottom: 60px;
+            font-weight: 900;
+            letter-spacing: 10px;
+        }
+        
+        /* TABLE SECTION */
+        .hacker-table {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin: 60px 0;
+        }
+        
+        .table-header-hacker {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.25), rgba(255, 0, 255, 0.25));
+            border: 3px solid var(--neon-cyan);
+            padding: 35px;
+            border-radius: 15px;
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 15px var(--neon-cyan);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.4);
+            letter-spacing: 4px;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .table-cell-hacker {
+            background: rgba(0, 0, 0, 0.85);
+            border: 3px solid rgba(0, 255, 255, 0.5);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        .table-cell-hacker::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.5), transparent);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .table-cell-hacker:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+        
+        .table-cell-hacker:hover {
+            border-color: var(--neon-cyan);
+            transform: scale(1.15);
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.7);
+            color: var(--neon-cyan);
+            text-shadow: 0 0 15px var(--neon-cyan);
+        }
+        
+        .table-verb-hacker {
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.4), rgba(255, 0, 100, 0.4));
+            border: 3px solid var(--neon-magenta);
+            color: var(--neon-magenta);
+            text-shadow: 0 0 20px var(--neon-magenta);
+            font-size: 2.8em;
+            font-weight: 900;
+            box-shadow: 0 0 50px rgba(255, 0, 255, 0.5);
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .table-verb-hacker:hover {
+            border-color: var(--neon-magenta);
+            color: #fff;
+            box-shadow: 0 0 70px rgba(255, 0, 255, 0.9);
+        }
+        
+        /* Pronoun Cards */
+        .pronoun-grid-hacker {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 40px;
+            margin: 60px 0;
+        }
+        
+        .pronoun-card-hacker {
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid var(--neon-cyan);
+            border-radius: 20px;
+            padding: 50px;
+            cursor: pointer;
+            transition: all 0.5s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pronoun-card-hacker::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, var(--neon-cyan), transparent 30%);
+            animation: rotate 4s linear infinite;
+            opacity: 0;
+        }
+        
+        .pronoun-card-hacker:hover::before {
+            opacity: 0.6;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .pronoun-card-hacker::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            background: rgba(0, 0, 0, 0.95);
+            border-radius: 17px;
+            z-index: 0;
+        }
+        
+        .pronoun-card-hacker > * {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .pronoun-card-hacker:hover {
+            transform: translateY(-20px) scale(1.08);
+            box-shadow: 0 25px 70px rgba(0, 255, 255, 0.7);
+            border-color: var(--neon-cyan);
+        }
+        
+        .icon-hacker {
+            font-size: 5em;
+            text-align: center;
+            margin-bottom: 25px;
+            filter: drop-shadow(0 0 15px var(--neon-cyan));
+            animation: iconPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+        
+        .pronoun-main-hacker {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5em;
+            font-weight: 900;
+            text-align: center;
+            color: #fff;
+            text-shadow: 0 0 25px var(--neon-cyan);
+            margin-bottom: 20px;
+        }
+        
+        .verb-hacker {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3em;
+            font-weight: 900;
+            text-align: center;
+            color: var(--neon-magenta);
+            text-shadow: 0 0 25px var(--neon-magenta);
+            margin: 20px 0;
+        }
+        
+        .translation-hacker {
+            font-size: 1.8em;
+            text-align: center;
+            color: var(--neon-green);
+            text-shadow: 0 0 15px var(--neon-green);
+            font-weight: bold;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        /* Clickable Words */
+        .word-hacker {
+            display: inline-block;
+            cursor: pointer;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 10px;
+            background: rgba(0, 255, 255, 0.15);
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            transition: all 0.3s;
+            position: relative;
+            font-weight: bold;
+            font-size: 1.1em;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        .word-hacker::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--neon-cyan);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s;
+            z-index: -1;
+            border-radius: 8px;
+        }
+        
+        .word-hacker:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .word-hacker:hover {
+            color: #000;
+            box-shadow: 0 0 25px var(--neon-cyan);
+            font-weight: bold;
+        }
+        
+        /* Example Cards */
+        .example-hacker {
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid rgba(0, 255, 255, 0.4);
+            border-radius: 20px;
+            padding: 45px;
+            margin: 30px 0;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.4s;
+        }
+        
+        .example-hacker:hover {
+            border-color: var(--neon-cyan);
+            transform: translateX(20px);
+            box-shadow: 0 15px 50px rgba(0, 255, 255, 0.6);
+        }
+        
+        .example-icon-hacker {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            font-size: 4em;
+            opacity: 0.35;
+            animation: iconRotate 6s linear infinite;
+        }
+        
+        @keyframes iconRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .sentence-hacker {
+            font-size: 2.4em;
+            color: #fff;
+            margin-bottom: 25px;
+            font-weight: bold;
+            line-height: 1.8;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        .translate-hacker {
+            font-size: 1.9em;
+            color: var(--neon-green);
+            padding: 25px;
+            background: rgba(0, 255, 65, 0.08);
+            border-radius: 15px;
+            border-left: 5px solid var(--neon-green);
+            text-shadow: 0 0 15px var(--neon-green);
+            font-weight: bold;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        /* Connection Visual */
+        .connection-hacker {
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid var(--neon-magenta);
+            border-radius: 20px;
+            padding: 60px;
+            margin: 50px 0;
+            box-shadow: 0 0 50px rgba(255, 0, 255, 0.5);
+        }
+        
+        .connection-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 50px 0;
+        }
+        
+        .connection-box-hacker {
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid var(--neon-cyan);
+            padding: 40px 60px;
+            border-radius: 15px;
+            font-size: 2.6em;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 20px var(--neon-cyan);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.4);
+            transition: all 0.4s;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .connection-box-hacker:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 60px rgba(0, 255, 255, 0.8);
+        }
+        
+        .arrow-hacker {
+            font-size: 5em;
+            color: var(--neon-magenta);
+            text-shadow: 0 0 25px var(--neon-magenta);
+            animation: arrowPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes arrowPulse {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(25px); }
+        }
+        
+        .verb-box-hacker {
+            border-color: var(--neon-magenta);
+            color: var(--neon-magenta);
+            text-shadow: 0 0 20px var(--neon-magenta);
+            box-shadow: 0 0 50px rgba(255, 0, 255, 0.5);
+        }
+        
+        /* Quiz */
+        .quiz-hacker {
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid var(--neon-green);
+            border-radius: 20px;
+            padding: 50px;
+            margin: 50px 0;
+            box-shadow: 0 0 50px rgba(0, 255, 65, 0.5);
+        }
+        
+        .quiz-item-hacker {
+            background: rgba(0, 0, 0, 0.85);
+            border: 3px solid rgba(0, 255, 255, 0.4);
+            border-radius: 15px;
+            padding: 40px;
+            margin: 30px 0;
+            transition: all 0.4s;
+        }
+        
+        .quiz-item-hacker:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 15px 50px rgba(0, 255, 255, 0.4);
+        }
+        
+        .quiz-question-hacker {
+            font-size: 2.2em;
+            color: #fff;
+            margin-bottom: 30px;
+            font-weight: bold;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        .quiz-options {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .quiz-btn-hacker {
+            padding: 25px 55px;
+            border: 3px solid var(--neon-cyan);
+            border-radius: 15px;
+            font-size: 2em;
+            font-weight: bold;
+            background: rgba(0, 255, 255, 0.15);
+            color: var(--neon-cyan);
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        .quiz-btn-hacker::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .quiz-btn-hacker:hover::before {
+            width: 350%;
+            height: 350%;
+        }
+        
+        .quiz-btn-hacker:hover {
+            color: #000;
+            box-shadow: 0 15px 50px rgba(0, 255, 255, 0.7);
+            font-weight: bold;
+        }
+        
+        .quiz-btn-hacker > span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .quiz-btn-hacker.correct {
+            background: var(--neon-green);
+            border-color: var(--neon-green);
+            color: #000;
+            animation: correctFlash 0.6s;
+            box-shadow: 0 0 70px var(--neon-green);
+            font-weight: bold;
+        }
+        
+        @keyframes correctFlash {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+        }
+        
+        .quiz-btn-hacker.wrong {
+            background: var(--neon-red);
+            border-color: var(--neon-red);
+            animation: wrongShake 0.6s;
+            box-shadow: 0 0 70px var(--neon-red);
+        }
+        
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-20px); }
+            75% { transform: translateX(20px); }
+        }
+        
+        /* Buttons */
+        .btn-hacker {
+            padding: 30px 70px;
+            border: 3px solid var(--neon-cyan);
+            border-radius: 15px;
+            font-size: 2.2em;
+            font-weight: bold;
+            background: transparent;
+            color: var(--neon-cyan);
+            cursor: pointer;
+            margin: 20px;
+            transition: all 0.4s;
+            font-family: 'Orbitron', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-hacker::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--neon-cyan);
+            transition: left 0.4s;
+            z-index: -1;
+        }
+        
+        .btn-hacker:hover::before {
+            left: 0;
+        }
+        
+        .btn-hacker:hover {
+            color: #000;
+            box-shadow: 0 15px 50px rgba(0, 255, 255, 0.8);
+        }
+        
+        /* Confetti */
+        .confetti-hacker {
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            top: -25px;
+            z-index: 1000;
+            animation: confettiFall 3s linear forwards;
+        }
+        
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hacker-table {
+                grid-template-columns: 1fr;
+            }
+            .pronoun-grid-hacker {
+                grid-template-columns: 1fr;
+            }
+            .connection-row {
+                flex-direction: column;
+                gap: 40px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .terminal-title {
+                font-size: 3em;
+                letter-spacing: 8px;
+            }
+            .hacker-card {
+                padding: 35px 25px;
+            }
+            .score-hacker {
+                top: 20px;
+                right: 20px;
+                padding: 20px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background -->
+    <canvas class="matrix-bg" id="matrixCanvas"></canvas>
+    
+    <!-- Grid Background -->
+    <div class="grid-bg"></div>
+    
+    <!-- Scanlines -->
+    <div class="scanlines"></div>
+    
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <!-- Score Display -->
+    <div class="score-hacker">
+        <div class="score-label">⚡ BALL</div>
+        <div class="score-value" id="scoreValue">0</div>
+    </div>
+    
+    <div class="container">
+        <!-- Terminal Header -->
+        <div class="terminal-header">
+            <div class="terminal-title">TO BE</div>
+            <div class="terminal-subtitle">Verb Mastery - Teaching Edition</div>
+            <div class="terminal-subtitle" style="margin-top: 15px; font-size: 1.6em;">
+                Har bir so'zni bosing va tinglang! 🔊
+            </div>
+        </div>
+        
+        <!-- Introduction -->
+        <div class="hacker-card">
+            <h2 class="card-title-hacker">⚡ TO BE FE'LI</h2>
+            <div style="text-align: center;">
+                <div style="font-size: 2.5em; color: var(--neon-cyan); margin: 40px 0; text-shadow: 0 0 15px var(--neon-cyan); font-weight: bold;">
+                    <span class="word-hacker" onclick="speakWord('TO BE')">TO BE</span> = 
+                    <span class="word-hacker" onclick="speakWord('be')">BO'LMOQ FE'LI</span>
+                </div>
+                
+                <div style="font-size: 2.3em; color: var(--neon-green); margin: 50px 0; text-shadow: 0 0 15px var(--neon-green); font-weight: bold;">
+                    3 TA SHAKLI MAVJUD:
+                </div>
+                
+                <div style="font-size: 2.2em; margin: 40px 0; padding: 35px; background: rgba(0, 255, 255, 0.08); border: 3px solid rgba(0, 255, 255, 0.4); border-radius: 15px;">
+                    <span class="word-hacker" onclick="speakWord('am')" style="color: var(--neon-magenta); border-color: var(--neon-magenta); font-size: 1.2em;">AM</span> 
+                    → faqat <span class="word-hacker" onclick="speakWord('I')">I</span> bilan ishlatiladi
+                </div>
+                
+                <div style="font-size: 2.2em; margin: 40px 0; padding: 35px; background: rgba(0, 255, 255, 0.08); border: 3px solid rgba(0, 255, 255, 0.4); border-radius: 15px;">
+                    <span class="word-hacker" onclick="speakWord('is')" style="color: var(--neon-magenta); border-color: var(--neon-magenta); font-size: 1.2em;">IS</span> 
+                    → <span class="word-hacker" onclick="speakWord('He')">He</span>, 
+                    <span class="word-hacker" onclick="speakWord('She')">She</span>, 
+                    <span class="word-hacker" onclick="speakWord('It')">It</span> bilan
+                </div>
+                
+                <div style="font-size: 2.2em; margin: 40px 0; padding: 35px; background: rgba(0, 255, 255, 0.08); border: 3px solid rgba(0, 255, 255, 0.4); border-radius: 15px;">
+                    <span class="word-hacker" onclick="speakWord('are')" style="color: var(--neon-magenta); border-color: var(--neon-magenta); font-size: 1.2em;">ARE</span> 
+                    → <span class="word-hacker" onclick="speakWord('You')">You</span>, 
+                    <span class="word-hacker" onclick="speakWord('We')">We</span>, 
+                    <span class="word-hacker" onclick="speakWord('They')">They</span> bilan
+                </div>
+            </div>
+        </div>
+        
+        <!-- Table Section -->
+        <div class="hacker-card">
+            <h2 class="card-title-hacker">📊 JADVAL</h2>
+            <div class="hacker-table">
+                <div class="table-header-hacker">PRONOUNS<br>(Olmoshlar)</div>
+                <div class="table-header-hacker">TO BE<br>(Fe'l)</div>
+                <div class="table-header-hacker">TARJIMA</div>
+                
+                <div class="table-cell-hacker" onclick="speakWord('I')">👤 I</div>
+                <div class="table-verb-hacker" onclick="speakWord('am')">am</div>
+                <div class="table-cell-hacker">Men / Я</div>
+                
+                <div class="table-cell-hacker" onclick="speakWord('You')">👥 You</div>
+                <div class="table-verb-hacker" onclick="speakWord('are')">are</div>
+                <div class="table-cell-hacker">Siz, Sen / Вы, Ты</div>
+                
+                <div class="table-cell-hacker" onclick="speakWord('He')">👨 He</div>
+                <div class="table-verb-hacker" onclick="speakWord('is')">is</div>
+                <div class="table-cell-hacker">U (erkak) / Он</div>
+                
+                <div class="table-cell-hacker" onclick="speakWord('She')">👩 She</div>
+                <div class="table-verb-hacker" onclick="speakWord('is')">is</div>
+                <div class="table-cell-hacker">U (ayol) / Она</div>
+                
+                <div class="table-cell-hacker" onclick="speakWord('It')">🐕 It</div>
+                <div class="table-verb-hacker" onclick="speakWord('is')">is</div>
+                <div class="table-cell-hacker">U (narsa) / Оно</div>
+                
+                <div class="table-cell-hacker" onclick="speakWord('We')">👫 We</div>
+                <div class="table-verb-hacker" onclick="speakWord('are')">are</div>
+                <div class="table-cell-hacker">Biz / Мы</div>
+                
+                <div class="table-cell-hacker" onclick="speakWord('They')">👥👥 They</div>
+                <div class="table-verb-hacker" onclick="speakWord('are')">are</div>
+                <div class="table-cell-hacker">Ular / Они</div>
+            </div>
+        </div>
+        
+        <!-- Pronouns Grid -->
+        <div class="hacker-card">
+            <h2 class="card-title-hacker">🎯 KARTOCHKALAR</h2>
+            <div style="text-align: center; font-size: 1.9em; color: var(--neon-green); margin-bottom: 40px; text-shadow: 0 0 15px var(--neon-green); font-weight: bold;">
+                Kartochkalarni bosing va talaffuzni eshiting!
+            </div>
+            <div class="pronoun-grid-hacker">
+                <div class="pronoun-card-hacker" onclick="speakPhrase('I am', 'Men', 'Я')">
+                    <div class="icon-hacker">👤</div>
+                    <div class="pronoun-main-hacker">I</div>
+                    <div class="verb-hacker">am</div>
+                    <div class="translation-hacker">Men / Я</div>
+                </div>
+                
+                <div class="pronoun-card-hacker" onclick="speakPhrase('You are', 'Siz, Sen', 'Вы, Ты')">
+                    <div class="icon-hacker">👥</div>
+                    <div class="pronoun-main-hacker">You</div>
+                    <div class="verb-hacker">are</div>
+                    <div class="translation-hacker">Siz, Sen / Вы, Ты</div>
+                </div>
+                
+                <div class="pronoun-card-hacker" onclick="speakPhrase('He is', 'U erkak', 'Он')">
+                    <div class="icon-hacker">👨</div>
+                    <div class="pronoun-main-hacker">He</div>
+                    <div class="verb-hacker">is</div>
+                    <div class="translation-hacker">U (erkak) / Он</div>
+                </div>
+                
+                <div class="pronoun-card-hacker" onclick="speakPhrase('She is', 'U ayol', 'Она')">
+                    <div class="icon-hacker">👩</div>
+                    <div class="pronoun-main-hacker">She</div>
+                    <div class="verb-hacker">is</div>
+                    <div class="translation-hacker">U (ayol) / Она</div>
+                </div>
+                
+                <div class="pronoun-card-hacker" onclick="speakPhrase('It is', 'U narsa', 'Оно')">
+                    <div class="icon-hacker">🐕</div>
+                    <div class="pronoun-main-hacker">It</div>
+                    <div class="verb-hacker">is</div>
+                    <div class="translation-hacker">U (narsa) / Оно</div>
+                </div>
+                
+                <div class="pronoun-card-hacker" onclick="speakPhrase('We are', 'Biz', 'Мы')">
+                    <div class="icon-hacker">👫</div>
+                    <div class="pronoun-main-hacker">We</div>
+                    <div class="verb-hacker">are</div>
+                    <div class="translation-hacker">Biz / Мы</div>
+                </div>
+                
+                <div class="pronoun-card-hacker" onclick="speakPhrase('They are', 'Ular', 'Они')">
+                    <div class="icon-hacker">👥👥</div>
+                    <div class="pronoun-main-hacker">They</div>
+                    <div class="verb-hacker">are</div>
+                    <div class="translation-hacker">Ular / Они</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Connection -->
+        <div class="hacker-card">
+            <h2 class="card-title-hacker">🔗 BOG'LANISH</h2>
+            <div class="connection-hacker">
+                <div class="connection-row">
+                    <div class="connection-box-hacker" onclick="speakWord('I')">I</div>
+                    <div class="arrow-hacker">➜</div>
+                    <div class="connection-box-hacker verb-box-hacker" onclick="speakWord('am')">am</div>
+                </div>
+                
+                <div class="connection-row">
+                    <div class="connection-box-hacker" onclick="speakWord('He, She, It')">He / She / It</div>
+                    <div class="arrow-hacker">➜</div>
+                    <div class="connection-box-hacker verb-box-hacker" onclick="speakWord('is')">is</div>
+                </div>
+                
+                <div class="connection-row">
+                    <div class="connection-box-hacker" onclick="speakWord('You, We, They')">You / We / They</div>
+                    <div class="arrow-hacker">➜</div>
+                    <div class="connection-box-hacker verb-box-hacker" onclick="speakWord('are')">are</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Examples -->
+        <div class="hacker-card">
+            <h2 class="card-title-hacker">💡 MISOLLAR</h2>
+            
+            <div class="example-hacker">
+                <div class="example-icon-hacker">📚</div>
+                <div class="sentence-hacker">
+                    <span class="word-hacker" onclick="speakWord('I')">I</span>
+                    <span class="word-hacker" onclick="speakWord('am')">am</span>
+                    <span class="word-hacker" onclick="speakWord('a')">a</span>
+                    <span class="word-hacker" onclick="speakWord('student')">student</span>.
+                </div>
+                <div class="translate-hacker">✅ Men talabaman. / Я студент.</div>
+            </div>
+            
+            <div class="example-hacker">
+                <div class="example-icon-hacker">🤝</div>
+                <div class="sentence-hacker">
+                    <span class="word-hacker" onclick="speakWord('You')">You</span>
+                    <span class="word-hacker" onclick="speakWord('are')">are</span>
+                    <span class="word-hacker" onclick="speakWord('my')">my</span>
+                    <span class="word-hacker" onclick="speakWord('friend')">friend</span>.
+                </div>
+                <div class="translate-hacker">✅ Sen do'stimsan. / Ты мой друг.</div>
+            </div>
+            
+            <div class="example-hacker">
+                <div class="example-icon-hacker">👨‍🏫</div>
+                <div class="sentence-hacker">
+                    <span class="word-hacker" onclick="speakWord('He')">He</span>
+                    <span class="word-hacker" onclick="speakWord('is')">is</span>
+                    <span class="word-hacker" onclick="speakWord('a')">a</span>
+                    <span class="word-hacker" onclick="speakWord('teacher')">teacher</span>.
+                </div>
+                <div class="translate-hacker">✅ U o'qituvchi. / Он учитель.</div>
+            </div>
+            
+            <div class="example-hacker">
+                <div class="example-icon-hacker">👩‍⚕️</div>
+                <div class="sentence-hacker">
+                    <span class="word-hacker" onclick="speakWord('She')">She</span>
+                    <span class="word-hacker" onclick="speakWord('is')">is</span>
+                    <span class="word-hacker" onclick="speakWord('a')">a</span>
+                    <span class="word-hacker" onclick="speakWord('doctor')">doctor</span>.
+                </div>
+                <div class="translate-hacker">✅ U shifokor. / Она врач.</div>
+            </div>
+            
+            <div class="example-hacker">
+                <div class="example-icon-hacker">🐱</div>
+                <div class="sentence-hacker">
+                    <span class="word-hacker" onclick="speakWord('It')">It</span>
+                    <span class="word-hacker" onclick="speakWord('is')">is</span>
+                    <span class="word-hacker" onclick="speakWord('a')">a</span>
+                    <span class="word-hacker" onclick="speakWord('cat')">cat</span>.
+                </div>
+                <div class="translate-hacker">✅ Bu mushuk. / Это кошка.</div>
+            </div>
+            
+            <div class="example-hacker">
+                <div class="example-icon-hacker">😊</div>
+                <div class="sentence-hacker">
+                    <span class="word-hacker" onclick="speakWord('We')">We</span>
+                    <span class="word-hacker" onclick="speakWord('are')">are</span>
+                    <span class="word-hacker" onclick="speakWord('happy')">happy</span>.
+                </div>
+                <div class="translate-hacker">✅ Biz baxtlimiz. / Мы счастливы.</div>
+            </div>
+            
+            <div class="example-hacker">
+                <div class="example-icon-hacker">👥📖</div>
+                <div class="sentence-hacker">
+                    <span class="word-hacker" onclick="speakWord('They')">They</span>
+                    <span class="word-hacker" onclick="speakWord('are')">are</span>
+                    <span class="word-hacker" onclick="speakWord('students')">students</span>.
+                </div>
+                <div class="translate-hacker">✅ Ular talabalar. / Они студенты.</div>
+            </div>
+        </div>
+        
+        <!-- Quiz -->
+        <div class="hacker-card">
+            <h2 class="card-title-hacker">🎯 TEST</h2>
+            <div class="quiz-hacker">
+                <div class="quiz-item-hacker">
+                    <div class="quiz-question-hacker">
+                        1. <span class="word-hacker" onclick="speakWord('I')">I</span> ___ 
+                        <span class="word-hacker" onclick="speakWord('a student')">a student</span>.
+                    </div>
+                    <div class="quiz-options">
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, true, 1)"><span>am</span></button>
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, false, 1)"><span>is</span></button>
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, false, 1)"><span>are</span></button>
+                    </div>
+                </div>
+                
+                <div class="quiz-item-hacker">
+                    <div class="quiz-question-hacker">
+                        2. <span class="word-hacker" onclick="speakWord('She')">She</span> ___ 
+                        <span class="word-hacker" onclick="speakWord('a teacher')">a teacher</span>.
+                    </div>
+                    <div class="quiz-options">
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, false, 2)"><span>am</span></button>
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, true, 2)"><span>is</span></button>
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, false, 2)"><span>are</span></button>
+                    </div>
+                </div>
+                
+                <div class="quiz-item-hacker">
+                    <div class="quiz-question-hacker">
+                        3. <span class="word-hacker" onclick="speakWord('We')">We</span> ___ 
+                        <span class="word-hacker" onclick="speakWord('friends')">friends</span>.
+                    </div>
+                    <div class="quiz-options">
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, false, 3)"><span>am</span></button>
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, false, 3)"><span>is</span></button>
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, true, 3)"><span>are</span></button>
+                    </div>
+                </div>
+                
+                <div class="quiz-item-hacker">
+                    <div class="quiz-question-hacker">
+                        4. <span class="word-hacker" onclick="speakWord('You')">You</span> ___ 
+                        <span class="word-hacker" onclick="speakWord('smart')">smart</span>.
+                    </div>
+                    <div class="quiz-options">
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, false, 4)"><span>am</span></button>
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, false, 4)"><span>is</span></button>
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, true, 4)"><span>are</span></button>
+                    </div>
+                </div>
+                
+                <div class="quiz-item-hacker">
+                    <div class="quiz-question-hacker">
+                        5. <span class="word-hacker" onclick="speakWord('It')">It</span> ___ 
+                        <span class="word-hacker" onclick="speakWord('a dog')">a dog</span>.
+                    </div>
+                    <div class="quiz-options">
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, false, 5)"><span>am</span></button>
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, true, 5)"><span>is</span></button>
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, false, 5)"><span>are</span></button>
+                    </div>
+                </div>
+                
+                <div class="quiz-item-hacker">
+                    <div class="quiz-question-hacker">
+                        6. <span class="word-hacker" onclick="speakWord('They')">They</span> ___ 
+                        <span class="word-hacker" onclick="speakWord('doctors')">doctors</span>.
+                    </div>
+                    <div class="quiz-options">
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, false, 6)"><span>am</span></button>
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, false, 6)"><span>is</span></button>
+                        <button class="quiz-btn-hacker" onclick="checkQuiz(this, true, 6)"><span>are</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Summary -->
+        <div class="hacker-card">
+            <h2 class="card-title-hacker">📋 XULOSA</h2>
+            <div style="text-align: center;">
+                <div style="font-size: 3em; color: var(--neon-green); margin-bottom: 60px; text-shadow: 0 0 25px var(--neon-green); font-weight: bold;">
+                    ✅ ESLAB QOLING!
+                </div>
+                
+                <div style="font-size: 2.2em; margin: 40px 0; padding: 35px; background: rgba(0, 255, 255, 0.08); border: 3px solid var(--neon-cyan); border-radius: 15px;">
+                    <span class="word-hacker" onclick="speakWord('I')">I</span> → 
+                    <span class="word-hacker" onclick="speakWord('am')" style="color: var(--neon-magenta); border-color: var(--neon-magenta); font-size: 1.2em;">am</span>
+                </div>
+                
+                <div style="font-size: 2.2em; margin: 40px 0; padding: 35px; background: rgba(0, 255, 255, 0.08); border: 3px solid var(--neon-cyan); border-radius: 15px;">
+                    <span class="word-hacker" onclick="speakWord('He')">He</span> / 
+                    <span class="word-hacker" onclick="speakWord('She')">She</span> / 
+                    <span class="word-hacker" onclick="speakWord('It')">It</span> → 
+                    <span class="word-hacker" onclick="speakWord('is')" style="color: var(--neon-magenta); border-color: var(--neon-magenta); font-size: 1.2em;">is</span>
+                </div>
+                
+                <div style="font-size: 2.2em; margin: 40px 0; padding: 35px; background: rgba(0, 255, 255, 0.08); border: 3px solid var(--neon-cyan); border-radius: 15px;">
+                    <span class="word-hacker" onclick="speakWord('You')">You</span> / 
+                    <span class="word-hacker" onclick="speakWord('We')">We</span> / 
+                    <span class="word-hacker" onclick="speakWord('They')">They</span> → 
+                    <span class="word-hacker" onclick="speakWord('are')" style="color: var(--neon-magenta); border-color: var(--neon-magenta); font-size: 1.2em;">are</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 70px; text-align: center;">
+                <button class="btn-hacker" onclick="resetQuiz()">🔄 QAYTA</button>
+                <button class="btn-hacker" onclick="showResult()">🏆 NATIJA</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Matrix Rain Effect
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+        
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#00ffff';
+            ctx.font = fontSize + 'px monospace';
+            
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        
+        setInterval(drawMatrix, 50);
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        
+        // Variables
+        let score = 0;
+        let answeredQuestions = new Set();
+        
+        // Speech
+        function speakWord(word) {
+            playSound();
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.7;
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        function speakPhrase(english, uzbek, russian) {
+            playSound();
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(english);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.7;
+                speechSynthesis.speak(utterance);
+            }
+            setTimeout(() => {
+                alert(`🎧 ${english}\n\n📝 ${uzbek}\n📝 ${russian}`);
+            }, 100);
+        }
+        
+        // Sound
+        function playSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            gainNode.gain.value = 0.1;
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+        
+        // Quiz
+        function checkQuiz(button, isCorrect, questionNum) {
+            if (answeredQuestions.has(questionNum)) return;
+            
+            answeredQuestions.add(questionNum);
+            
+            const buttons = button.parentElement.querySelectorAll('.quiz-btn-hacker');
+            buttons.forEach(btn => btn.style.pointerEvents = 'none');
+            
+            if (isCorrect) {
+                button.classList.add('correct');
+                score += 10;
+                document.getElementById('scoreValue').textContent = score;
+                createConfetti();
+                setTimeout(() => button.querySelector('span').innerHTML = '✅ ' + button.querySelector('span').innerHTML, 200);
+            } else {
+                button.classList.add('wrong');
+                setTimeout(() => button.querySelector('span').innerHTML = '❌ ' + button.querySelector('span').innerHTML, 200);
+            }
+            
+            updateProgress();
+        }
+        
+        // Confetti
+        function createConfetti() {
+            for (let i = 0; i < 70; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti-hacker';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 20);
+            }
+        }
+        
+        // Progress
+        function updateProgress() {
+            const progress = (answeredQuestions.size / 6) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+        
+        // Reset
+        function resetQuiz() {
+            answeredQuestions.clear();
+            score = 0;
+            document.getElementById('scoreValue').textContent = score;
+            
+            document.querySelectorAll('.quiz-btn-hacker').forEach(btn => {
+                btn.className = 'quiz-btn-hacker';
+                btn.style.pointerEvents = 'auto';
+                const span = btn.querySelector('span');
+                span.innerHTML = span.innerHTML.replace('✅ ', '').replace('❌ ', '');
+            });
+            
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Result
+        function showResult() {
+            createConfetti();
+            
+            let message = `🎉 TABRIKLAYMIZ!\n\n`;
+            message += `📊 Natija: ${score}/60 ball\n`;
+            message += `✅ Javoblar: ${answeredQuestions.size}/6\n\n`;
+            
+            if (score >= 50) {
+                message += `⭐⭐⭐ A'LO!\n\nZo'r! Siz mukammal o'rgandingiz!`;
+            } else if (score >= 30) {
+                message += `⭐⭐ YAXSHI!\n\nYaxshi! Davom eting!`;
+            } else {
+                message += `⭐ Yana harakat qiling!\n\nMashq qiling!`;
+            }
+            
+            alert(message);
+        }
+    </script>
+</body>
+</html>
